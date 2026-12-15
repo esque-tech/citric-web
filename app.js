@@ -1,4 +1,4 @@
-// Citric web demo: today's puzzles, check(), and "Ask why" through an open model.
+// Citric web demo: today's puzzles, check(), and the official explanation.
 'use strict';
 
 const KEYWORDS = new Set([
@@ -147,14 +147,7 @@ function check(puzzle, form, fieldset, picked, result) {
         el('p', { class: 'verdict-title' }, '✗ Not quite'),
         el('p', { class: 'verdict-detail' }, 'You said ', el('code', {}, answer), '. ', el('code', {}, `${puzzle.expression} == ${puzzle.answer}`), '.'));
 
-  const askButton = el('button', { type: 'button', class: 'btn btn-secondary' }, 'Ask why (open model)');
-  const out = el('div', { class: 'why-out', 'aria-live': 'polite' });
-  askButton.addEventListener('click', () => askWhy(puzzle, answer, askButton, out));
-
-  result.replaceChildren(
-    verdict,
-    explanationBlock(puzzle.explanation),
-    el('div', { class: 'why' }, askButton, out));
+  result.replaceChildren(verdict, explanationBlock(puzzle.explanation));
   result.hidden = false;
   result.focus();
 
@@ -163,35 +156,6 @@ function check(puzzle, form, fieldset, picked, result) {
     updateProgress();
   } else {
     document.dispatchEvent(new CustomEvent('citric:wrong', { detail: { puzzleId: puzzle.id } }));
-  }
-}
-
-async function askWhy(puzzle, answer, button, out) {
-  button.disabled = true;
-  out.setAttribute('aria-busy', 'true');
-  out.replaceChildren(el('p', { class: 'why-status' }, 'Asking the open model…'));
-  try {
-    const response = await fetch('/api/explain', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ puzzleId: puzzle.id, answer }),
-    });
-    const data = await response.json().catch(() => null);
-    if (!response.ok || !data || typeof data.text !== 'string') {
-      throw new Error((data && data.error) || `The server answered HTTP ${response.status}.`);
-    }
-    const tokens = data.usage && Number.isFinite(data.usage.total_tokens) ? data.usage.total_tokens : null;
-    out.replaceChildren(
-      el('p', { class: 'badge' },
-        el('span', { 'aria-hidden': 'true' }, `⚡ ${data.model} · ${data.latencyMs} ms`),
-        tokens !== null ? el('span', { class: 'usage', 'aria-hidden': 'true' }, `· ${tokens} tokens`) : null,
-        el('span', { class: 'sr-only' }, `Answered by ${data.model} in ${data.latencyMs} milliseconds.`)),
-      el('p', { class: 'why-text' }, data.text));
-  } catch (error) {
-    out.replaceChildren(el('p', { class: 'why-error' }, `Couldn't get an explanation: ${error.message}`));
-  } finally {
-    button.disabled = false;
-    out.removeAttribute('aria-busy');
   }
 }
 

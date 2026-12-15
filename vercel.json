@@ -1,8 +1,0 @@
-{
-  "functions": {
-    "api/explain.js": {
-      "includeFiles": "puzzles.json",
-      "maxDuration": 30
-    }
-  }
-}

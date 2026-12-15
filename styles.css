@@ -41,7 +41,7 @@ body {
   font: 16px/1.55 var(--sans);
 }
 
-code, pre, .code-head, .wordmark, .badge, .comment { font-family: var(--mono); }
+code, pre, .code-head, .wordmark, .comment { font-family: var(--mono); }
 
 :focus-visible {
   outline: 3px solid var(--accent);
@@ -349,30 +349,6 @@ main:focus { outline: none; }
 .explanation p { margin: 0; }
 .explanation ol { margin: 0; padding-left: 1.4em; }
 .explanation li + li { margin-top: 2px; }
-
-.why {
-  margin-top: 18px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-}
-.why-out:empty { display: none; }
-.why-out { margin-top: 14px; }
-.badge {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0 0 10px;
-  padding: 4px 12px;
-  font-size: 0.82rem;
-  color: var(--accent);
-  background: var(--raised);
-  border: 1px solid var(--accent);
-  border-radius: 999px;
-}
-.badge .usage { color: var(--text-2); }
-.why-text { margin: 0; white-space: pre-wrap; }
-.why-status { margin: 0; color: var(--text-2); }
-.why-error { margin: 0; color: var(--bad); }
 
 /* Boss: the card introduces the Mine Lurker; a wrong answer pops a WARNING alert that shakes */
 .boss {

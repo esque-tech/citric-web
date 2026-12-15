@@ -1,8 +1,6 @@
-// Local dev server with no dependencies: serves the static site the way Vercel does and routes
-// /api/explain to the same handler Vercel runs.
+// Local dev server with no dependencies: serves the static site the way Vercel does.
 //
-//   MOCK_NEBIUS=1 node dev-server.mjs          canned replies, no key needed
-//   node --env-file=.env dev-server.mjs        real calls, with NEBIUS_API_KEY and NEBIUS_MODEL_ID in .env
+//   node dev-server.mjs        then open http://127.0.0.1:3000
 //
 // PORT (default 3000) and HOST (default 127.0.0.1) can be set in the environment.
 
@@ -10,7 +8,6 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import handler from './api/explain.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
@@ -45,8 +42,8 @@ async function serveStatic(req, res, pathname) {
   if (rel.endsWith('/')) rel += 'index.html';
   const file = path.join(ROOT, rel);
   const parts = path.relative(ROOT, file).split(path.sep);
-  // Never serve dotfiles (.env, .git), anything outside the folder, or the function sources.
-  if (parts.some((p) => p.startsWith('.')) || ['api', 'node_modules'].includes(parts[0])) return notFound(res);
+  // Never serve dotfiles (.git), anything outside the folder, or node_modules.
+  if (parts.some((p) => p.startsWith('.')) || parts[0] === 'node_modules') return notFound(res);
   const type = TYPES[path.extname(file).toLowerCase()];
   if (!type) return notFound(res);
   try {
@@ -62,19 +59,11 @@ const server = http.createServer((req, res) => {
   const { pathname } = new URL(req.url, 'http://localhost');
   const started = Date.now();
   res.on('finish', () => console.log(`${req.method} ${pathname} ${res.statusCode} ${Date.now() - started} ms`));
-  const work = pathname === '/api/explain' ? handler(req, res) : serveStatic(req, res, pathname);
-  Promise.resolve(work).catch((error) => {
+  serveStatic(req, res, pathname).catch((error) => {
     console.error(error);
     if (!res.headersSent) res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Server error\n');
   });
 });
 
-server.listen(PORT, HOST, () => {
-  const mode = process.env.NEBIUS_API_KEY
-    ? `Nebius Token Factory, model ${process.env.NEBIUS_MODEL_ID || '(NEBIUS_MODEL_ID unset)'}`
-    : process.env.MOCK_NEBIUS === '1'
-      ? 'mock replies (MOCK_NEBIUS=1)'
-      : 'off: set NEBIUS_API_KEY and NEBIUS_MODEL_ID, or MOCK_NEBIUS=1';
-  console.log(`Citric demo on http://${HOST}:${PORT}  |  Ask why: ${mode}`);
-});
+server.listen(PORT, HOST, () => console.log(`Citric demo on http://${HOST}:${PORT}`));

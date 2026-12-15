@@ -1,6 +1,5 @@
-# Secrets: real keys live only in Vercel's environment settings or a local .env
+# Local environment files never belong in the repo
 .env*
-!.env.example
 
 .vercel
 node_modules
