@@ -1,0 +1,7 @@
+# Secrets: real keys live only in Vercel's environment settings or a local .env
+.env*
+!.env.example
+
+.vercel
+node_modules
+.DS_Store

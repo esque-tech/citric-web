@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Citric: daily code puzzles that wash the rust off</title>
+  <meta name="description" content="Try today's Citric code puzzles in your browser: read a few lines of Python, predict what they do, check(). Free, no sign-in.">
+  <meta name="theme-color" content="#121316">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23d6f25a'/%3E%3Ccircle cx='16' cy='16' r='11.5' fill='none' stroke='%23121316' stroke-width='1.5'/%3E%3Cpath d='M16 5v22M6.5 10.5l19 11M25.5 10.5l-19 11' stroke='%23121316' stroke-width='1.5'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+  <!-- MERRY_SHIPMAS_COUNTER -->
+</head>
+<body>
+  <a class="skip-link" href="#today">Skip to today's puzzles</a>
+
+  <header class="site-header">
+    <p class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" width="34" height="34" aria-hidden="true" focusable="false">
+        <circle cx="16" cy="16" r="15" fill="#d6f25a"/>
+        <circle cx="16" cy="16" r="11.5" fill="none" stroke="#121316" stroke-width="1.5"/>
+        <path d="M16 5v22M6.5 10.5l19 11M25.5 10.5l-19 11" stroke="#121316" stroke-width="1.5"/>
+      </svg>
+      <span class="wordmark">citric</span>
+    </p>
+    <h1 class="tagline">Daily code puzzles that wash the rust off.</h1>
+    <p class="lede">Read a few lines of Python, predict what they do, then <code>check()</code>. Three puzzles from the Citric iPhone app, right here: free, no sign-in.</p>
+  </header>
+
+  <main id="today" tabindex="-1">
+    <section aria-labelledby="today-title">
+      <div class="section-head">
+        <h2 id="today-title"><span class="code-head">run(<span class="accent">today</span>)</span> <span class="h-sub">Today's puzzles</span></h2>
+        <p class="progress" aria-live="polite"><span id="solved">0</span>/<span id="total">3</span> solved</p>
+      </div>
+      <p class="section-note"><span class="comment">// three entry-level Trace puzzles: what does the code leave behind?</span></p>
+      <ol class="puzzles" id="puzzles">
+        <li class="loading">Loading today's puzzles…</li>
+      </ol>
+      <noscript><p class="noscript">The puzzles need JavaScript to run.</p></noscript>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p><span class="code-head">about()</span></p>
+    <p>Citric is a daily code-puzzle app for iPhone. Every official answer is checked by running the code.</p>
+    <p>“Ask why (open model)” sends only the puzzle id and your answer. The server adds the puzzle's code, official answer and explanation, and an open model on Nebius Token Factory explains the trace. The badge shows the model that answered and how long it took.</p>
+  </footer>
+</body>
+</html>

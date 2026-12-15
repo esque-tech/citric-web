@@ -1,0 +1,111 @@
+{
+  "puzzles": [
+    {
+      "id": "trace.extra-item",
+      "title": "The extra item",
+      "concepts": [
+        "state.aliasing",
+        "state.mutation"
+      ],
+      "language": "python",
+      "code": [
+        "a = [1, 2]",
+        "b = a",
+        "b.append(3)"
+      ],
+      "context": "",
+      "question": "What is `len(a)` after this code runs?",
+      "expression": "len(a)",
+      "kind": "integer",
+      "min": 0,
+      "max": 5,
+      "answer": "3",
+      "explanation": {
+        "happened": "Line 2 gave the existing list a second name. Line 3 appended through that name, so both names see [1, 2, 3].",
+        "rule": "Assignment binds a name to an object; it never copies. A change to the object is visible through every name that refers to it.",
+        "wrongApproach": "Answering len(a) = 2 assumes b = a made a copy. To get an independent list, write b = a.copy() — a shallow copy.",
+        "engineering": "Shared mutable state: a list passed into a function, cached, or stored on two objects changes everywhere at once. Many “how did this value change?” bugs are aliasing."
+      }
+    },
+    {
+      "id": "trace.keep-zero",
+      "title": "Keep zero",
+      "concepts": [
+        "collections.slicing",
+        "debug.edge-cases"
+      ],
+      "language": "python",
+      "code": [
+        "snaps = ['s1', 's2', 's3', 's4']",
+        "",
+        "def split(n):",
+        "    return snaps[:-n], snaps[-n:]",
+        "",
+        "old, new = split(0)"
+      ],
+      "context": "snaps lists backups, oldest first. split(n) should return the ones to delete and the newest n to keep.",
+      "question": "What is `old` after this code runs?",
+      "expression": "old",
+      "kind": "choice",
+      "choices": [
+        "[]",
+        "['s1', 's2', 's3']",
+        "['s1', 's2', 's3', 's4']"
+      ],
+      "answer": "[]",
+      "explanation": {
+        "happened": "With n = 0, -n is 0, so the slices are snaps[:0] and snaps[0:]. The first is empty and the second is the whole list: asked to keep nothing, the cleanup deletes nothing.",
+        "rule": "Only an index below 0 counts from the end, and -0 is 0, the start. Turning a count n into the bound -n works for every n from 1 up and flips at 0. Cut at a non-negative index instead: cut = max(len(snaps) - n, 0), then snaps[:cut] and snaps[cut:].",
+        "wrongApproach": "Expecting old to hold all four reads -0 as 'zero items from the end'. Integers have no negative zero, so both bounds are the start of the list and the result flips from 'delete all' to 'delete none'.",
+        "engineering": "Retention settings, 'last n items' endpoints and log tails that turn a count into -n return everything at n = 0 instead of nothing: a cleanup that never cleans, or an API that sends the whole table. JavaScript's slice(-n) behaves the same; give every count-based setting a test at 0.",
+        "walkthrough": [
+          "n = 0, so -n = 0.",
+          "snaps[:-n] is snaps[:0], which stops before index 0: [].",
+          "snaps[-n:] is snaps[0:], from index 0 to the end: all four backups."
+        ]
+      }
+    },
+    {
+      "id": "trace.during-the-outage",
+      "title": "During the outage",
+      "concepts": [
+        "systems.retries",
+        "control.loops"
+      ],
+      "language": "python",
+      "code": [
+        "log = []",
+        "def db():",
+        "    log.append('db')",
+        "    return False",
+        "def retry(call):",
+        "    for i in range(3):",
+        "        if call():",
+        "            return True",
+        "def api():",
+        "    log.append('api')",
+        "    return retry(db)",
+        "retry(api)"
+      ],
+      "context": "The database is down. The web server calls retry(api), and api calls retry(db).",
+      "question": "What is `log.count('db')` after this code runs?",
+      "expression": "log.count('db')",
+      "kind": "integer",
+      "min": 0,
+      "max": 12,
+      "answer": "9",
+      "explanation": {
+        "happened": "Each time retry(api) called api, api ran retry(db), which queried the database 3 times and then ended without return, giving None. None counts as a failure, so retry(api) called api 3 times in all: 3 runs of api and 3 x 3 = 9 queries.",
+        "rule": "Retries at stacked layers multiply: 3 tries over 3 tries is 9 calls at the bottom, and a third layer makes it 27. Retry at one layer only, or share one retry budget across the whole call.",
+        "wrongApproach": "Expecting 3 queries counts only api's own retry; expecting 6 adds the two layers' tries. Each of retry(api)'s 3 calls runs api's whole retry loop again, so the counts multiply.",
+        "engineering": "This is a retry storm: when every layer of a stack retries, a database that is already failing gets several times its normal load just when it can least take it. The usual fixes are retrying at one layer only (often the client or the edge), retry budgets, backoff with jitter, and circuit breakers that stop calling a dependency that keeps failing.",
+        "walkthrough": [
+          "retry(api) calls api; api logs 'api' and calls retry(db).",
+          "retry(db) calls db 3 times; each call logs 'db' and returns False, so retry(db) ends without return and api returns None.",
+          "None is false, so retry(api) calls api again, and the 2nd and 3rd calls go the same way.",
+          "log holds 3 'api' entries and 3 x 3 = 9 'db' entries."
+        ]
+      }
+    }
+  ]
+}
