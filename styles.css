@@ -436,3 +436,36 @@ main:focus { outline: none; }
   .opt input:checked + label { outline: 3px solid Highlight; }
   .verdict { border-color: CanvasText; }
 }
+
+/* screens(app): real screenshots of the iPhone app, in a strip that scrolls sideways */
+.app-shots {
+  width: min(100% - 32px, 760px);
+  margin: 20px auto 8px;
+}
+.app-shots h2 { margin: 0 0 6px; }
+.shots {
+  display: flex;
+  gap: 14px;
+  margin: 12px 0 0;
+  padding: 4px 2px 14px;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+.shots li { flex: 0 0 auto; scroll-snap-align: start; }
+.shots figure { margin: 0; width: 190px; }
+.shots img {
+  display: block;
+  width: 190px;
+  height: auto;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background: #000;
+}
+.shots figcaption {
+  margin-top: 8px;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--text-2);
+}
