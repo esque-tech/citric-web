@@ -34,6 +34,13 @@
         <p class="progress" aria-live="polite"><span id="solved">0</span>/<span id="total">3</span> solved</p>
       </div>
       <p class="section-note"><span class="comment">// three entry-level Trace puzzles: what does the code leave behind?</span></p>
+      <div class="boss">
+        <img src="assets/mine-lurker.png" width="84" height="88" alt="The Mine Lurker: a pixel-art spider under a grey carapace, with purple eyes in the tiles in front of it.">
+        <div>
+          <p class="boss-name"><span class="comment">// boss</span> Mine Lurker</p>
+          <p class="boss-line">Today's boss: a spider under a carapace, and the mines in its field are its eyes. A wrong <code>check()</code> wakes it.</p>
+        </div>
+      </div>
       <ol class="puzzles" id="puzzles">
         <li class="loading">Loading today's puzzles…</li>
       </ol>
@@ -46,5 +53,9 @@
     <p>Citric is a daily code-puzzle app for iPhone. Every official answer is checked by running the code.</p>
     <p>“Ask why (open model)” sends only the puzzle id and your answer. The server adds the puzzle's code, official answer and explanation, and an open model on Nebius Token Factory explains the trace. The badge shows the model that answered and how long it took.</p>
   </footer>
+  <div class="boss-alert" id="boss-alert" aria-hidden="true" hidden>
+    <img src="assets/mine-lurker.png" width="84" height="88" alt="">
+    <p><span class="warning">WARNING</span><br>The Mine Lurker stirs.</p>
+  </div>
 </body>
 </html>

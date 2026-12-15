@@ -91,6 +91,7 @@ bundles `puzzles.json` with the function. The page's `<head>` holds the placehol
 | `api/explain.js` | The Vercel-style serverless function (`export default handler(req, res)`) that calls Token Factory. |
 | `dev-server.mjs` | A tiny local server with no dependencies. |
 | `vercel.json` | Includes `puzzles.json` in the function bundle. |
+| `assets/mine-lurker.png` | The Mine Lurker, the app's day-one boss (pixel art from the app). A wrong `check()` wakes it: a red WARNING flashes and the sprite shakes, without motion when the system asks for reduced motion. |
 | `.env.example` | The environment variables, with empty values. |
 
 The three puzzles are `trace.extra-item`, `trace.keep-zero` and `trace.during-the-outage`. In the

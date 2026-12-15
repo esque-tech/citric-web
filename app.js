@@ -114,12 +114,12 @@ function renderPuzzle(puzzle, index, total) {
       hint.textContent = 'Pick an answer first.';
       return;
     }
-    check(puzzle, card, form, fieldset, picked, result);
+    check(puzzle, form, fieldset, picked, result);
   });
   return el('li', {}, card);
 }
 
-function check(puzzle, card, form, fieldset, picked, result) {
+function check(puzzle, form, fieldset, picked, result) {
   const answer = picked.value;
   const correct = answer === puzzle.answer;
 
@@ -162,9 +162,6 @@ function check(puzzle, card, form, fieldset, picked, result) {
     solved.add(puzzle.id);
     updateProgress();
   } else {
-    card.classList.remove('is-wrong-shake');
-    void card.offsetWidth; // restart the animation
-    card.classList.add('is-wrong-shake');
     document.dispatchEvent(new CustomEvent('citric:wrong', { detail: { puzzleId: puzzle.id } }));
   }
 }
@@ -197,6 +194,18 @@ async function askWhy(puzzle, answer, button, out) {
     out.removeAttribute('aria-busy');
   }
 }
+
+// A wrong answer wakes the boss: a WARNING alert that flashes and shakes for a moment.
+let bossTimer;
+document.addEventListener('citric:wrong', () => {
+  const alert = document.getElementById('boss-alert');
+  if (!alert) return;
+  alert.hidden = true;
+  void alert.offsetWidth; // restart the animations
+  alert.hidden = false;
+  clearTimeout(bossTimer);
+  bossTimer = setTimeout(() => { alert.hidden = true; }, 1800);
+});
 
 async function main() {
   const list = document.getElementById('puzzles');
