@@ -19,13 +19,14 @@ The browser posts `{puzzleId, answer}` to `/api/explain`. The function in
 OpenAI-compatible chat completions endpoint:
 
 - **Endpoint:** `https://api.tokenfactory.nebius.com/v1/chat/completions` (line 16).
-- **The call:** `askNebius`, lines 141 to 187. The `fetch` at line 148 sends
-  `Authorization: Bearer ${NEBIUS_API_KEY}` (line 151) and `model: process.env.NEBIUS_MODEL_ID`
-  (line 156), with `temperature: 0.2` and `max_tokens: 350` (lines 158 and 159).
-- **Latency and model:** the server times the round trip to Token Factory (line 170) and returns
-  `{text, model, latencyMs, usage}` with the model id that Token Factory reports (line 186). The
-  badge on the page shows exactly these values.
-- **Grounding:** `buildMessages` (lines 114 to 139) gives the model the puzzle's code with line
+- **The call:** `askNebius`, lines 144 to 190. The `fetch` at line 151 sends
+  `Authorization: Bearer ${NEBIUS_API_KEY}` (line 154) and `model: process.env.NEBIUS_MODEL_ID`
+  (line 159), with `temperature: 0.2` and `max_tokens: 1024` (lines 161 and 162).
+- **Latency, model and tokens:** the server times the round trip to Token Factory (line 173) and
+  returns `{text, model, latencyMs, usage}` with the model id and token usage that Token Factory
+  reports (line 189). The badge on the page shows exactly these values, so the token count can be
+  checked against Token Factory's own usage records.
+- **Grounding:** `buildMessages` (lines 114 to 142) gives the model the puzzle's code with line
   numbers, the question, the official answer, the official explanation and walkthrough, and the
   player's answer. The model is told to trace step by step in at most about 120 words, to say where
   a wrong trace likely went off, and never to contradict the official answer.
@@ -47,7 +48,7 @@ Guardrails, so the endpoint is not an open proxy to the model:
 | Name | What it is |
 |---|---|
 | `NEBIUS_API_KEY` | Your Token Factory API key. Secret: set it in Vercel (Project Settings, Environment Variables) or in a local `.env`. |
-| `NEBIUS_MODEL_ID` | The id of an open model from the Token Factory model list, copied exactly as the list shows it. Prefer an instruct (non-reasoning) model: a reasoning model can spend the 350-token budget thinking. |
+| `NEBIUS_MODEL_ID` | The id of an open model from the Token Factory model list, copied exactly as the list shows it. Prefer an instruct (non-reasoning) model: it answers faster. A reasoning model thinks first, inside the 1,024-token budget; for Qwen3 hybrid models the server adds Qwen's `/no_think` switch. |
 | `MOCK_NEBIUS` | Optional, for local testing: with `MOCK_NEBIUS=1` and no key, the function returns a canned reply built from the official explanation, with model `mock`. |
 
 **The key is never in this repo.** The function reads it from `process.env` on the server only; the
@@ -96,7 +97,3 @@ bundles `puzzles.json` with the function. The page's `<head>` holds the placehol
 
 The three puzzles are `trace.extra-item`, `trace.keep-zero` and `trace.during-the-outage`. In the
 app each asks two questions; the demo asks the one that carries the trap.
-
-## Built with Shelled
-
-> Placeholder: one line on how Shelled was used to build this demo.

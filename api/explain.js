@@ -132,9 +132,12 @@ function buildMessages(puzzle, answer, correct) {
     e.walkthrough ? `Official walkthrough:\n${e.walkthrough.map((s) => `- ${s}`).join('\n')}` : '',
     `The player answered: ${answer} (${correct ? 'correct' : `wrong; the official answer is ${puzzle.answer}`}).`,
   ].filter(Boolean).join('\n\n');
+  // Qwen3 hybrid models think before answering unless told not to (Qwen's /no_think switch).
+  const modelId = process.env.NEBIUS_MODEL_ID || '';
+  const noThink = /qwen3/i.test(modelId) && !/instruct/i.test(modelId);
   return [
     { role: 'system', content: system },
-    { role: 'user', content: user },
+    { role: 'user', content: noThink ? `${user}\n\n/no_think` : user },
   ];
 }
 
@@ -156,7 +159,7 @@ async function askNebius(messages) {
         model: process.env.NEBIUS_MODEL_ID,
         messages,
         temperature: 0.2,
-        max_tokens: 350,
+        max_tokens: 1024, // room for a reasoning model's thinking; the reply itself is ~120 words
       }),
       signal: controller.signal,
     });
